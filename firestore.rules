@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/(default)/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields: uid, email, displayName, role, createdAt
+    //
+    // Collection: memberships
+    // Fields: userId, planId, startDate, endDate, status
+    //
+    // Collection: bookings
+    // Fields: userId, type, date, status, name, email, phone
+    //
+    // Collection: reviews
+    // Fields: userId, userName, rating, comment, createdAt
+    //
+    // Collection: trainers
+    // Fields: name, specialization, experience, certifications, photoUrl
+    //
+    // Collection: gallery
+    // Fields: url, caption, category, createdAt
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.uid == "Lehlhxknz1VJSaIiNQac3TyMbkF2" ||
+        (request.auth.token.email != null && (
+          request.auth.token.email.lower() == "hitakankshib@gmail.com" ||
+          request.auth.token.email.lower() == "admintcf@gmail.com" ||
+          request.auth.token.email.lower() == "wonderlightadventurefeedback@gmail.com"
+        ))
+      );
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role']) &&
+             data.uid is string &&
+             data.email is string &&
+             data.role in ['admin', 'user'];
+    }
+
+    // Rules
+    match /test/connection {
+      allow read: if true;
+    }
+
+    match /users/{uid} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && request.auth.uid == uid && isValidUser(request.resource.data);
+      allow update: if isAdmin() || (isOwner(uid) && request.resource.data.role == resource.data.role);
+    }
+
+    match /memberships/{membershipId} {
+      allow read: if isAuthenticated() && (isOwner(resource.data.userId) || isAdmin());
+      allow create: if isAuthenticated() && (isOwner(request.resource.data.userId) || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if isAdmin() || (isAuthenticated() && isOwner(resource.data.userId));
+      allow create: if true; // Allow anyone to book a trial
+      allow update, delete: if isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow get, list: if true;
+      allow create: if isAuthenticated();
+      allow update, delete: if isAdmin() || (isAuthenticated() && isOwner(resource.data.userId));
+    }
+
+    match /trainers/{trainerId} {
+      allow get, list: if true;
+      allow write: if isAdmin();
+    }
+
+    match /gallery/{photoId} {
+      allow get, list: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

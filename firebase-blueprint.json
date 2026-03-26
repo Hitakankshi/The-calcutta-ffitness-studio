@@ -1,0 +1,91 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "Active gym memberships",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "planId": { "type": "string" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "endDate": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["active", "expired", "cancelled"] }
+      },
+      "required": ["userId", "planId", "startDate", "endDate", "status"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Trial or session bookings",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["trial", "session"] },
+        "date": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled"] },
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" }
+      },
+      "required": ["type", "date", "status", "name", "email"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer reviews",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userName", "rating", "comment", "createdAt"]
+    },
+    "Trainer": {
+      "title": "Trainer",
+      "description": "Gym trainer profiles",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "specialization": { "type": "string" },
+        "experience": { "type": "string" },
+        "certifications": { "type": "array", "items": { "type": "string" } },
+        "photoUrl": { "type": "string" }
+      },
+      "required": ["name", "specialization", "experience"]
+    },
+    "Gallery": {
+      "title": "Gallery",
+      "description": "Gym photos",
+      "type": "object",
+      "properties": {
+        "url": { "type": "string" },
+        "caption": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["url", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": "User", "description": "User profiles" },
+    "/memberships/{membershipId}": { "schema": "Member", "description": "Active memberships" },
+    "/bookings/{bookingId}": { "schema": "Booking", "description": "Trial and session bookings" },
+    "/reviews/{reviewId}": { "schema": "Review", "description": "Customer reviews" },
+    "/trainers/{trainerId}": { "schema": "Trainer", "description": "Trainer profiles" },
+    "/gallery/{photoId}": { "schema": "Gallery", "description": "Gym gallery photos" }
+  }
+}

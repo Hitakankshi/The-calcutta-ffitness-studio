@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  
+  --color-gold: #D90429;
+  --color-black: #0B0B0B;
+  --color-dark-gray: #1A1A1A;
+  --color-light-gray: #F5F5F5;
+}
+
+@layer base {
+  body {
+    @apply bg-black text-white font-sans;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
+}
+
+@layer components {
+  .btn-gold {
+    @apply bg-gold text-white px-8 py-3 rounded-full font-bold transition-all hover:bg-white hover:text-black hover:scale-105 active:scale-95;
+  }
+  
+  .btn-outline {
+    @apply border-2 border-gold text-gold px-8 py-3 rounded-full font-bold transition-all hover:bg-gold hover:text-white hover:scale-105 active:scale-95;
+  }
+  
+  .card-premium {
+    @apply bg-dark-gray border border-white/10 rounded-2xl p-6 transition-all hover:border-gold/50 shadow-sm hover:shadow-md;
+  }
+}

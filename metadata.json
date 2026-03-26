@@ -1,0 +1,7 @@
+{
+  "name": "The Calcutta Fitness Studio Bhowanipore",
+  "description": "A premium luxury gym website featuring membership management, trainer profiles, and an admin dashboard.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
